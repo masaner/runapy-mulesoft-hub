@@ -9,3 +9,4 @@
 **/.settings/
 **/.classpath
 **/.project
+**/src/test/resources/embedded-dw_*/
