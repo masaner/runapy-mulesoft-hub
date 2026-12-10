@@ -1,0 +1,12 @@
+{
+  "main": "runapy-supabase-sys-api.yaml",
+  "name": "runapy-supabase-sys-api",
+  "classifier": "oas",
+  "organizationId": "164e5c98-74bd-47d4-8fef-0831d8616616",
+  "descriptorVersion": "1.0.0",
+  "tags": [],
+  "groupId": "164e5c98-74bd-47d4-8fef-0831d8616616",
+  "assetId": "runapy-supabase-sys-api",
+  "version": "1.0.1",
+  "apiVersion": "v1"
+}

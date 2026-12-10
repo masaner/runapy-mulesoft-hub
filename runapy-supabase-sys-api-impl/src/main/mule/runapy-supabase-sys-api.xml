@@ -1,0 +1,268 @@
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd   http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+  <http:listener-config name="runapy-supabase-sys-api-httpListenerConfig">
+    <http:listener-connection host="0.0.0.0" port="8081"></http:listener-connection>
+  </http:listener-config>
+  <apikit:config api="resource::164e5c98-74bd-47d4-8fef-0831d8616616:runapy-supabase-sys-api:1.0.1:oas:zip:runapy-supabase-sys-api.yaml" httpStatusVarName="httpStatus" name="runapy-supabase-sys-api-config" outboundHeadersMapName="outboundHeaders"></apikit:config>
+  <configuration-properties doc:name="Configuration properties" file="config.yaml" />
+  <db:config name="Config">
+    <db:generic-connection password="${db.password}" driverClassName="org.postgresql.Driver" user="${db.user}" url="jdbc:postgresql://${db.host}:${db.port}/${db.database}"></db:generic-connection>
+  </db:config>
+  <flow name="runapy-supabase-sys-api-main">
+    <http:listener config-ref="runapy-supabase-sys-api-httpListenerConfig" path="/api/*">
+      <http:response statusCode="#[vars.httpStatus default 200]">
+        <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+      </http:response>
+      <http:error-response statusCode="#[vars.httpStatus default 500]">
+        <http:body>#[payload]</http:body>
+        <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+      </http:error-response>
+    </http:listener>
+    <apikit:router config-ref="runapy-supabase-sys-api-config"></apikit:router>
+    <error-handler>
+      <on-error-propagate type="APIKIT:BAD_REQUEST">
+        <ee:transform doc:name="Transform Message">
+          <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Bad request"}]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+          </ee:variables>
+        </ee:transform>
+      </on-error-propagate>
+      <on-error-propagate type="APIKIT:NOT_FOUND">
+        <ee:transform doc:name="Transform Message">
+          <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+          </ee:variables>
+        </ee:transform>
+      </on-error-propagate>
+      <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
+        <ee:transform doc:name="Transform Message">
+          <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Method not allowed"}]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus">405</ee:set-variable>
+          </ee:variables>
+        </ee:transform>
+      </on-error-propagate>
+      <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+        <ee:transform doc:name="Transform Message">
+          <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not acceptable"}]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus">406</ee:set-variable>
+          </ee:variables>
+        </ee:transform>
+      </on-error-propagate>
+      <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+        <ee:transform doc:name="Transform Message">
+          <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Unsupported media type"}]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus">415</ee:set-variable>
+          </ee:variables>
+        </ee:transform>
+      </on-error-propagate>
+      <on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+        <ee:transform doc:name="Transform Message">
+          <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not Implemented"}]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus">501</ee:set-variable>
+          </ee:variables>
+        </ee:transform>
+      </on-error-propagate>
+      <on-error-propagate type="APP:NOT_FOUND">
+        <ee:transform doc:name="Transform Message" doc:id="fjmktd" >
+          <ee:message >
+            <ee:set-payload doc:name="Set payload" doc:id="opfjuo" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  correlationId: correlationId,
+  errorCode: "RESOURCE_NOT_FOUND",
+  message: error.description default "Requested resource was not found",
+  timestamp: now() as String {format: "yyyy-MM-dd'T'HH:mm:ss'Z'"}
+}]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus"><![CDATA[404]]></ee:set-variable>
+          </ee:variables>      
+        </ee:transform>
+      </on-error-propagate>
+      <on-error-propagate type="DB:CONNECTIVITY, DB:QUERY_EXECUTION">
+        <ee:transform doc:name="DB Error Response">
+          <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+      output application/json
+      ---
+      {
+        correlationId: correlationId,
+        errorCode: "DATABASE_UNAVAILABLE",
+        message: "Unable to query Runapy database",
+        timestamp: now() as String {format: "yyyy-MM-dd'T'HH:mm:ss'Z'"}
+      }]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus">503</ee:set-variable>
+          </ee:variables>
+        </ee:transform>
+      </on-error-propagate>
+    </error-handler>
+  </flow>
+  <flow name="runapy-supabase-sys-api-console">
+    <http:listener config-ref="runapy-supabase-sys-api-httpListenerConfig" path="/console/*">
+      <http:response statusCode="#[vars.httpStatus default 200]">
+        <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+      </http:response>
+      <http:error-response statusCode="#[vars.httpStatus default 500]">
+        <http:body>#[payload]</http:body>
+        <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+      </http:error-response>
+    </http:listener>
+    <apikit:console config-ref="runapy-supabase-sys-api-config"></apikit:console>
+    <error-handler>
+      <on-error-propagate type="APIKIT:NOT_FOUND">
+        <ee:transform doc:name="Transform Message">
+          <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+          </ee:variables>
+        </ee:transform>
+      </on-error-propagate>
+    </error-handler>
+  </flow>
+  <flow name="get:\clubs\(clubId)\metrics:runapy-supabase-sys-api-config">
+    <set-variable variableName="clubId" value="#[attributes.uriParams.clubId]" doc:name="Save clubId" />
+    <db:select doc:name="Select" doc:id="ohwhth" config-ref="Config">
+      <db:sql><![CDATA[SELECT
+  o.id::text AS club_id,
+  o.name AS club_name,
+  COUNT(DISTINCT e.id)::int AS total_events_hosted,
+  COALESCE(
+    ROUND(
+      COUNT(c.id)::numeric / NULLIF(COUNT(DISTINCT e.id), 0),
+      1
+    ),
+    0
+  )::float8 AS average_attendance,
+  MAX(e.date) AS last_event_date
+FROM organizations o
+LEFT JOIN events e ON e.organization_id = o.id
+LEFT JOIN event_check_ins c ON c.event_id = e.id
+WHERE o.id = :clubId::uuid
+GROUP BY o.id, o.name]]></db:sql>
+      <db:input-parameters><![CDATA[#[{
+  clubId: attributes.uriParams.clubId
+}]]]></db:input-parameters>
+    </db:select>
+    <choice doc:name="Choice" doc:id="club_choice">
+      <when doc:name="When" expression="#[isEmpty(payload)]">
+        <raise-error doc:name="Raise error" doc:id="club_not_found" type="APP:NOT_FOUND" description='#["Club not found for clubId: " ++ (vars.clubId default "")]'/>
+      </when>
+    </choice>
+    <ee:transform doc:name="Transform Message">
+      <ee:message>
+        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+var club = payload[0]
+---
+{
+  clubId: club.club_id,
+  clubName: club.club_name,
+  totalEventsHosted: club.total_events_hosted default 0,
+  averageAttendance: club.average_attendance default 0,
+  lastEventDate: if (club.last_event_date != null)
+    (club.last_event_date as DateTime) as String {format: "yyyy-MM-dd'T'HH:mm:ss'Z'"}
+  else
+    null
+}]]></ee:set-payload>
+      </ee:message>
+    </ee:transform>
+  </flow>
+  <flow name="get:\events\(eventId)\attendance:runapy-supabase-sys-api-config">
+    <set-variable variableName="eventId" value="#[attributes.uriParams.eventId]" doc:name="Save eventId" />
+    <db:select doc:id="cjypyr" doc:name="Select" config-ref="Config">
+      <db:sql><![CDATA[SELECT
+  e.id::text AS event_id,
+  e.title AS event_name,
+  e.organization_id::text AS club_id,
+  e.date AS event_date,
+  (
+    SELECT COUNT(*)::int
+    FROM event_registrations r
+    WHERE r.event_id = e.id
+  ) AS registered_count,
+  c.user_id::text AS runner_id,
+  u.display_name AS full_name,
+  c.checked_in_at,
+  UPPER(COALESCE(c.check_in_method, 'QR_CODE')) AS check_in_method
+FROM events e
+LEFT JOIN event_check_ins c ON c.event_id = e.id
+LEFT JOIN users u ON u.id = c.user_id
+WHERE e.id = :eventId::uuid
+ORDER BY c.checked_in_at ASC]]></db:sql>
+      <db:input-parameters><![CDATA[#[{
+  eventId: attributes.uriParams.eventId
+}]]]></db:input-parameters>
+    </db:select>
+    <choice doc:name="Choice" doc:id="sdgbba">
+      <when doc:name="When" expression="#[isEmpty(payload)]">
+        <raise-error doc:name="Raise error" doc:id="unuikb" type="APP:NOT_FOUND" description='#["Event not found for eventId: " ++ (vars.eventId default "")]'/>
+      </when>
+    </choice>
+    <ee:transform doc:name="Transform Message">
+      <ee:message>
+        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+var firstRow = payload[0]
+var validAttendees = payload filter ($.runner_id != null)
+---
+{
+  eventId: firstRow.event_id,
+  eventName: firstRow.event_name,
+  clubId: firstRow.club_id,
+  eventDate: (firstRow.event_date as DateTime) as String {format: "yyyy-MM-dd'T'HH:mm:ss'Z'"},
+  registeredCount: firstRow.registered_count default 0,
+  checkedInCount: sizeOf(validAttendees),
+  checkInMethod: firstRow.check_in_method default "QR_CODE",
+  attendees: validAttendees map ((row) -> {
+    runnerId: row.runner_id,
+    fullName: row.full_name default "Unknown Runner",
+    checkedInAt: (row.checked_in_at as DateTime) as String {format: "yyyy-MM-dd'T'HH:mm:ss'Z'"}
+  })
+}]]></ee:set-payload>
+      </ee:message>
+    </ee:transform>
+  </flow>
+</mule>

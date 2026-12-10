@@ -1,0 +1,7 @@
+http:
+  port: "8081"
+
+supabase:
+  host: "your-project-ref.supabase.co"
+  basePath: "/rest/v1"
+  apiKey: "your-supabase-service-role-or-anon-key"

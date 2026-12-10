@@ -1,0 +1,7 @@
+http:
+  port: "8082"
+
+salesforce:
+  consumerKey: "your-connected-app-consumer-key"
+  consumerSecret: "your-connected-app-consumer-secret"
+  tokenEndpoint: "https://login.salesforce.com/services/oauth2/token"

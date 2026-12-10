@@ -1,0 +1,12 @@
+http:
+  port: "8084"
+
+webhook:
+  secret: "your-supabase-webhook-secret"
+
+processApi:
+  host: "localhost"
+  port: "8083"
+  basePath: "/api"
+  clientId: "your-client-id"
+  clientSecret: "your-client-secret"

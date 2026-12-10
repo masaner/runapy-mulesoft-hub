@@ -1,0 +1,11 @@
+**/target/
+**/.mule/
+**/.apivcs/
+**/.exchange_modules_tmp/
+**/src/main/resources/config.yaml
+**/src/main/resources/config-*.yaml
+**/.env
+.DS_Store
+**/.settings/
+**/.classpath
+**/.project

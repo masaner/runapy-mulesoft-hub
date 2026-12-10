@@ -1,0 +1,174 @@
+openapi: 3.1.0
+info:
+  title: Runapy Mobile & Webhook Experience API
+  version: 1.0.0
+  description: Consumer-facing Experience API for Runapy iOS app clients and Supabase Database Webhooks.
+servers:
+  - url: http://localhost:8084/api
+    description: Local Mule Runtime
+
+paths:
+  /webhooks/supabase/attendance:
+    post:
+      summary: Receive Supabase Database Webhook on event registration or check-in change
+      operationId: handleSupabaseAttendanceWebhook
+      security:
+        - WebhookSecret: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupabaseWebhookPayload'
+      responses:
+        '200':
+          description: Webhook processed and Salesforce CRM synced
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookAckResponse'
+        '400':
+          description: Malformed webhook payload or missing event_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Invalid or missing webhook secret
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: Upstream Process API failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /mobile/events/{eventId}/sync:
+    post:
+      summary: Trigger on-demand CRM sync from Runapy mobile/admin client
+      operationId: triggerMobileEventSync
+      security:
+        - ClientCredentials: []
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Lightweight mobile sync confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileSyncResponse'
+        '404':
+          description: Event not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: Upstream Process API failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    WebhookSecret:
+      type: apiKey
+      in: header
+      name: x-webhook-secret
+    ClientCredentials:
+      type: apiKey
+      in: header
+      name: client_id
+
+  schemas:
+    SupabaseWebhookPayload:
+      type: object
+      required: [type, table, record]
+      properties:
+        type:
+          type: string
+          enum: [INSERT, UPDATE, DELETE]
+          example: UPDATE
+        table:
+          type: string
+          example: event_registrations
+        schema:
+          type: string
+          example: public
+        record:
+          type: object
+          required: [event_id]
+          properties:
+            id:
+              type: string
+            event_id:
+              type: string
+              format: uuid
+            user_id:
+              type: string
+            status:
+              type: string
+        old_record:
+          type: object
+          nullable: true
+
+    WebhookAckResponse:
+      type: object
+      required: [acknowledged, eventId, crmSynced, syncedAt]
+      properties:
+        acknowledged:
+          type: boolean
+        eventId:
+          type: string
+          format: uuid
+        crmSynced:
+          type: boolean
+        syncedAt:
+          type: string
+          format: date-time
+
+    MobileSyncResponse:
+      type: object
+      required: [synced, eventId, eventTitle, clubTitle, attendanceSummary, message, syncedAt]
+      properties:
+        synced:
+          type: boolean
+        eventId:
+          type: string
+          format: uuid
+        eventTitle:
+          type: string
+        clubTitle:
+          type: string
+        attendanceSummary:
+          type: string
+          example: "0 / 1 checked in"
+        message:
+          type: string
+        syncedAt:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      required: [correlationId, errorCode, message, timestamp]
+      properties:
+        correlationId:
+          type: string
+        errorCode:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time

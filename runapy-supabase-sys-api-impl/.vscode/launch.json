@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "mule-xml-debugger",
+      "request": "launch",
+      "name": "Run Mule Application",
+      "noDebug": true,
+      "mule.projects": [
+        "${workspaceFolder:runapy-supabase-sys-api-impl}",
+        "${workspaceFolder:runapy-salesforce-sys-api-impl}",
+        "${workspaceFolder:runapy-club-sync-prc-api-impl}"
+      ],
+      "mule.runtime.args": "${config:mule.runtime.defaultArguments}"
+    },
+    {
+      "type": "mule-xml-debugger",
+      "request": "launch",
+      "name": "Debug Mule Application",
+      "mule.projects": [
+        "${workspaceFolder:runapy-supabase-sys-api-impl}",
+        "${workspaceFolder:runapy-salesforce-sys-api-impl}",
+        "${workspaceFolder:runapy-club-sync-prc-api-impl}"
+      ],
+      "mule.runtime.args": "${config:mule.runtime.defaultArguments}"
+    }
+  ]
+}

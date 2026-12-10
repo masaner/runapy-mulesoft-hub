@@ -1,0 +1,147 @@
+openapi: 3.1.0
+info:
+  title: Runapy Salesforce System API
+  version: 1.0.0
+  description: System API encapsulating Salesforce Account and Campaign upserts for Runapy clubs and events.
+servers:
+  - url: http://localhost:8082/api
+    description: Local Mule Runtime
+
+paths:
+  /clubs/upsert:
+    post:
+      summary: Upsert a Runapy running club into Salesforce Account via External ID
+      operationId: upsertClubAccount
+      security:
+        - ClientCredentials: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClubAccountUpsertRequest'
+      responses:
+        '200':
+          description: Club Account upserted in Salesforce
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesforceUpsertResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '502':
+          $ref: '#/components/responses/UpstreamSalesforceError'
+
+  /events/attendance/upsert:
+    post:
+      summary: Upsert event attendance summary into Salesforce Campaign via External ID
+      operationId: upsertEventCampaign
+      security:
+        - ClientCredentials: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCampaignUpsertRequest'
+      responses:
+        '200':
+          description: Event Campaign upserted in Salesforce
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesforceUpsertResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '502':
+          $ref: '#/components/responses/UpstreamSalesforceError'
+
+components:
+  securitySchemes:
+    ClientCredentials:
+      type: apiKey
+      in: header
+      name: client_id
+
+  schemas:
+    ClubAccountUpsertRequest:
+      type: object
+      required: [runapyClubId, clubName, totalEventsHosted, averageAttendance]
+      properties:
+        runapyClubId:
+          type: string
+          format: uuid
+        clubName:
+          type: string
+        totalEventsHosted:
+          type: integer
+        averageAttendance:
+          type: number
+        lastEventDate:
+          type:
+            - string
+            - 'null'
+          format: date-time
+
+    EventCampaignUpsertRequest:
+      type: object
+      required: [runapyEventId, runapyClubId, eventName, eventDate, registeredCount, checkedInCount]
+      properties:
+        runapyEventId:
+          type: string
+          format: uuid
+        runapyClubId:
+          type: string
+          format: uuid
+        eventName:
+          type: string
+        eventDate:
+          type: string
+          format: date-time
+        registeredCount:
+          type: integer
+        checkedInCount:
+          type: integer
+        checkInMethod:
+          type: string
+
+    SalesforceUpsertResponse:
+      type: object
+      required: [success, salesforceId, created, externalId]
+      properties:
+        success:
+          type: boolean
+        salesforceId:
+          type: string
+        created:
+          type: boolean
+        externalId:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required: [correlationId, errorCode, message, timestamp]
+      properties:
+        correlationId:
+          type: string
+        errorCode:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+  responses:
+    BadRequest:
+      description: Invalid request payload
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    UpstreamSalesforceError:
+      description: Salesforce connector or API failure
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

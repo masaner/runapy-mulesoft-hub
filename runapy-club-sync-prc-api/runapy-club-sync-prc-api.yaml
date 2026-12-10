@@ -1,0 +1,97 @@
+openapi: 3.1.0
+info:
+  title: Runapy Club Sync Process API
+  version: 1.0.0
+  description: Orchestrates Runapy Supabase reads and Salesforce Account/Campaign upserts.
+servers:
+  - url: http://localhost:8083/api
+    description: Local Mule Runtime
+
+paths:
+  /sync/events/{eventId}:
+    post:
+      summary: Sync a Runapy event's attendance and parent club metrics to Salesforce
+      operationId: syncEventAndClub
+      security:
+        - ClientCredentials: []
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Event Campaign and parent Club Account synced to Salesforce
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSyncSummaryResponse'
+        '404':
+          description: Event or parent club not found in Runapy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: Upstream System API failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    ClientCredentials:
+      type: apiKey
+      in: header
+      name: client_id
+
+  schemas:
+    EventSyncSummaryResponse:
+      type: object
+      required: [status, eventId, clubId, salesforceAccountId, salesforceCampaignId, syncedAt]
+      properties:
+        status:
+          type: string
+          example: SYNCED
+        eventId:
+          type: string
+          format: uuid
+        eventName:
+          type: string
+        clubId:
+          type: string
+          format: uuid
+        clubName:
+          type: string
+        salesforceAccountId:
+          type: string
+        accountCreated:
+          type: boolean
+        salesforceCampaignId:
+          type: string
+        campaignCreated:
+          type: boolean
+        registeredCount:
+          type: integer
+        checkedInCount:
+          type: integer
+        syncedAt:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      required: [correlationId, errorCode, message, timestamp]
+      properties:
+        correlationId:
+          type: string
+        errorCode:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time

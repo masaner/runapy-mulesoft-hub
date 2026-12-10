@@ -1,0 +1,16 @@
+{
+  "eventId": "erat",
+  "eventName": "Akiko",
+  "clubId": "ut",
+  "eventDate": "Lorem",
+  "registeredCount": 45,
+  "checkedInCount": 29,
+  "checkInMethod": "ipsum",
+  "attendees": [
+    {
+      "runnerId": "ut",
+      "fullName": "Adelle Allaker",
+      "checkedInAt": "convallis"
+    }
+  ]
+}

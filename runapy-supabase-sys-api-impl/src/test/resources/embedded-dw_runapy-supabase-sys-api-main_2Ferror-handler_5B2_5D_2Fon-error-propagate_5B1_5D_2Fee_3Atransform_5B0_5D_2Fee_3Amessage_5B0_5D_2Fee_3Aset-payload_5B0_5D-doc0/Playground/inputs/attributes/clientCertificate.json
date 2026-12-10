@@ -1,0 +1,77 @@
+{
+  "basicConstraints": 58,
+  "criticalExtensionOIDs": [
+    "adipiscing",
+    "consectetur",
+    "tincidunt"
+  ],
+  "extendedKeyUsage": [
+    "erat",
+    "pretium",
+    "pretium"
+  ],
+  "extensions": [
+    {
+      "criticality": false,
+      "oid": "tempor"
+    }
+  ],
+  "issuerAlternativeNames": [
+    {
+      "name": "Alfonso",
+      "type": 86
+    }
+  ],
+  "issuerDN": {
+    "commonName": "Fusce",
+    "name": "Byron"
+  },
+  "issuerUniqueID": [
+    true,
+    true,
+    true
+  ],
+  "issuerX500Principal": {
+    "name": "Adrianne"
+  },
+  "keyUsage": [
+    false,
+    true,
+    false
+  ],
+  "name": "Adell",
+  "nonCriticalExtensionOIDs": [
+    "pretium",
+    "lectus",
+    "arcu"
+  ],
+  "notAfter": "2025-10-29",
+  "notBefore": "2024-05-18",
+  "publicKey": {
+    "algorithm": "In",
+    "modulus": 46,
+    "params": 23,
+    "publicKey": "elit"
+  },
+  "serialNumber": 75,
+  "serialNumberObject": {
+    "serialNumber": 89
+  },
+  "sigAlgName": "ac",
+  "sigAlgOID": "Nunc",
+  "subjectAlternativeNames": [
+    {
+      "name": "Alisia",
+      "type": 95
+    }
+  ],
+  "subjectDN": {
+    "commonName": "erat",
+    "name": "Alonzo"
+  },
+  "subjectX500Principal": {
+    "name": "Alexandra"
+  },
+  "type": "pulvinar",
+  "version": 6
+}

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+  xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+  xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+  xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+  xmlns:http="http://www.mulesoft.org/schema/mule/http"
+  xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+    http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+    http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd
+    http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+    http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+
+  <http:listener-config name="runapy-salesforce-sys-api-httpListenerConfig">
+    <http:listener-connection host="0.0.0.0" port="8082" />
+  </http:listener-config>
+
+  <apikit:config name="runapy-salesforce-sys-api-config"
+    api="resource::164e5c98-74bd-47d4-8fef-0831d8616616:runapy-salesforce-sys-api:1.0.0:oas:zip:runapy-salesforce-sys-api.yaml"
+    outboundHeadersMapName="outboundHeaders"
+    httpStatusVarName="httpStatus" />
+
+  <configuration-properties doc:name="Configuration properties" file="config.yaml" />
+
+  <salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config">
+    <salesforce:basic-connection
+      username="${sf.username}"
+      password="${sf.password}"
+      securityToken="${sf.securityToken}"
+      url="${sf.authUrl}" />
+  </salesforce:sfdc-config>
+
+  <flow name="runapy-salesforce-sys-api-main">
+    <http:listener config-ref="runapy-salesforce-sys-api-httpListenerConfig" path="/api/*">
+      <http:response statusCode="#[vars.httpStatus default 200]">
+        <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+      </http:response>
+      <http:error-response statusCode="#[vars.httpStatus default 500]">
+        <http:body>#[payload]</http:body>
+        <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+      </http:error-response>
+    </http:listener>
+    <apikit:router config-ref="runapy-salesforce-sys-api-config" />
+    <error-handler>
+      <on-error-propagate type="APIKIT:BAD_REQUEST">
+        <ee:transform doc:name="400 Bad Request">
+          <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  correlationId: correlationId,
+  errorCode: "BAD_REQUEST",
+  message: error.description default "Invalid request payload",
+  timestamp: now() as String {format: "yyyy-MM-dd'T'HH:mm:ss'Z'"}
+}]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+          </ee:variables>
+        </ee:transform>
+      </on-error-propagate>
+      <on-error-propagate type="APIKIT:NOT_FOUND">
+        <ee:transform doc:name="404 Not Found">
+          <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  correlationId: correlationId,
+  errorCode: "RESOURCE_NOT_FOUND",
+  message: "Resource not found",
+  timestamp: now() as String {format: "yyyy-MM-dd'T'HH:mm:ss'Z'"}
+}]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+          </ee:variables>
+        </ee:transform>
+      </on-error-propagate>
+      <on-error-propagate type="SALESFORCE:CONNECTIVITY, SALESFORCE:INVALID_INPUT, SALESFORCE:INVALID_RESPONSE, SALESFORCE:MUTUAL_AUTHENTICATION_FAILED, SALESFORCE:NOT_FOUND, SALESFORCE:TIMEOUT, ANY">
+        <ee:transform doc:name="502 Upstream Salesforce Error">
+          <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  correlationId: correlationId,
+  errorCode: "SALESFORCE_UPSTREAM_ERROR",
+  message: error.description default "Failed to upsert record in Salesforce",
+  timestamp: now() as String {format: "yyyy-MM-dd'T'HH:mm:ss'Z'"}
+}]]></ee:set-payload>
+          </ee:message>
+          <ee:variables>
+            <ee:set-variable variableName="httpStatus">502</ee:set-variable>
+          </ee:variables>
+        </ee:transform>
+      </on-error-propagate>
+    </error-handler>
+  </flow>
+
+  <flow name="post:\clubs\upsert:application\json:runapy-salesforce-sys-api-config">
+    <set-variable variableName="externalId" value="#[payload.runapyClubId]" doc:name="Save externalId" />
+    <ee:transform doc:name="Map Club to Account">
+      <ee:message>
+        <ee:set-payload><![CDATA[%dw 2.0
+output application/java
+---
+[{
+  Runapy_Club_Id__c: payload.runapyClubId,
+  Name: payload.clubName,
+  Type: "Running Club",
+  Description: "Runapy Club | Total Events Hosted: " ++ (payload.totalEventsHosted as String)
+    ++ " | Avg Attendance: " ++ (payload.averageAttendance as String)
+    ++ (if (payload.lastEventDate != null) " | Last Event: " ++ payload.lastEventDate else "")
+}]]]></ee:set-payload>
+      </ee:message>
+    </ee:transform>
+    <salesforce:upsert objectType="Account" externalIdFieldName="Runapy_Club_Id__c"
+      config-ref="Salesforce_Config" doc:name="Upsert Club Account" />
+    <ee:transform doc:name="Format Upsert Response">
+        <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+        import * from dw::Runtime
+        output application/json
+        var item = payload.items[0]
+        ---
+        if (item.successful == true)
+        {
+            success: true,
+            salesforceId: item.id default "",
+            created: item.payload.created default false,
+            externalId: vars.externalId
+        }
+        else
+        fail((item.errors[0].statusCode default "SF_UPSERT_FAILED") ++ ": " ++ (item.errors[0].message default "Unknown Salesforce upsert error"))]]></ee:set-payload>
+        </ee:message>
+    </ee:transform>
+  </flow>
+
+  <flow name="post:\events\attendance\upsert:application\json:runapy-salesforce-sys-api-config">
+    <set-variable variableName="externalId" value="#[payload.runapyEventId]" doc:name="Save externalId" />
+    <ee:transform doc:name="Map Event to Campaign">
+      <ee:message>
+        <ee:set-payload><![CDATA[%dw 2.0
+output application/java
+---
+[{
+  Runapy_Event_Id__c: payload.runapyEventId,
+  Name: payload.eventName,
+  Status: "Completed",
+  IsActive: true,
+  StartDate: (payload.eventDate as DateTime) as Date,
+  Registered_Count__c: payload.registeredCount,
+  Checked_In_Count__c: payload.checkedInCount,
+  Description: "Runapy Club ID: " ++ payload.runapyClubId
+    ++ " | Check-In Method: " ++ (payload.checkInMethod default "QR_CODE")
+}]]]></ee:set-payload>
+      </ee:message>
+    </ee:transform>
+    <salesforce:upsert objectType="Campaign" externalIdFieldName="Runapy_Event_Id__c"
+      config-ref="Salesforce_Config" doc:name="Upsert Event Campaign" />
+    <ee:transform doc:name="Format Upsert Response">
+        <ee:message>
+            <ee:set-payload><![CDATA[%dw 2.0
+        import * from dw::Runtime
+        output application/json
+        var item = payload.items[0]
+        ---
+        if (item.successful == true)
+        {
+            success: true,
+            salesforceId: item.id default "",
+            created: item.payload.created default false,
+            externalId: vars.externalId
+        }
+        else
+        fail((item.errors[0].statusCode default "SF_UPSERT_FAILED") ++ ": " ++ (item.errors[0].message default "Unknown Salesforce upsert error"))]]></ee:set-payload>
+        </ee:message>
+    </ee:transform>
+  </flow>
+</mule>

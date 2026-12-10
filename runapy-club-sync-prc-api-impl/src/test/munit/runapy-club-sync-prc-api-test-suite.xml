@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+  xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+  xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+  xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+  xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+    http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+    http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd
+    http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+  <munit:config name="runapy-club-sync-prc-api-test-suite.xml" />
+
+  <!-- Test 1: Happy Path End-to-End Orchestration -->
+  <munit:test name="sync-event-happy-path-test" doc:name="Happy Path Sync Test">
+    <munit:behavior>
+      <munit-tools:mock-when processor="http:request" doc:name="Mock GET Event Attendance">
+        <munit-tools:with-attributes>
+          <munit-tools:with-attribute whereValue="/events/{eventId}/attendance" attributeName="path" />
+        </munit-tools:with-attributes>
+        <munit-tools:then-return>
+          <munit-tools:variables>
+            <munit-tools:variable key="eventAttendance" value='#[output application/json --- {
+              eventId: "9228d1c6-ef42-4fa9-b206-227c4bb17642",
+              clubId: "6b28770e-c2e5-417b-b252-6ca0bdb75617",
+              eventName: "Cadde Group Run",
+              eventDate: "2026-10-17T08:45:00Z",
+              registeredCount: 1,
+              checkedInCount: 0,
+              checkInMethod: "QR_CODE"
+            }]' mediaType="application/json" encoding="UTF-8" />
+          </munit-tools:variables>
+        </munit-tools:then-return>
+      </munit-tools:mock-when>
+
+      <munit-tools:mock-when processor="http:request" doc:name="Mock GET Club Metrics">
+        <munit-tools:with-attributes>
+          <munit-tools:with-attribute whereValue="/clubs/{clubId}/metrics" attributeName="path" />
+        </munit-tools:with-attributes>
+        <munit-tools:then-return>
+          <munit-tools:variables>
+            <munit-tools:variable key="clubMetrics" value='#[output application/json --- {
+              clubId: "6b28770e-c2e5-417b-b252-6ca0bdb75617",
+              clubName: "Grup Terapi",
+              totalEventsHosted: 1,
+              averageAttendance: 0,
+              lastEventDate: "2026-10-17T08:45:00Z"
+            }]' mediaType="application/json" encoding="UTF-8" />
+          </munit-tools:variables>
+        </munit-tools:then-return>
+      </munit-tools:mock-when>
+
+      <munit-tools:mock-when processor="http:request" doc:name="Mock POST Upsert Club Account">
+        <munit-tools:with-attributes>
+          <munit-tools:with-attribute whereValue="/clubs/upsert" attributeName="path" />
+        </munit-tools:with-attributes>
+        <munit-tools:then-return>
+          <munit-tools:variables>
+            <munit-tools:variable key="sfAccountResult" value='#[output application/json --- {
+              success: true,
+              salesforceId: "001ak00004TZjHFAA1",
+              created: false,
+              externalId: "6b28770e-c2e5-417b-b252-6ca0bdb75617"
+            }]' mediaType="application/json" encoding="UTF-8" />
+          </munit-tools:variables>
+        </munit-tools:then-return>
+      </munit-tools:mock-when>
+
+      <munit-tools:mock-when processor="http:request" doc:name="Mock POST Upsert Event Campaign">
+        <munit-tools:with-attributes>
+          <munit-tools:with-attribute whereValue="/events/attendance/upsert" attributeName="path" />
+        </munit-tools:with-attributes>
+        <munit-tools:then-return>
+          <munit-tools:variables>
+            <munit-tools:variable key="sfCampaignResult" value='#[output application/json --- {
+              success: true,
+              salesforceId: "701ak00004TZq4DAAT",
+              created: false,
+              externalId: "9228d1c6-ef42-4fa9-b206-227c4bb17642"
+            }]' mediaType="application/json" encoding="UTF-8" />
+          </munit-tools:variables>
+        </munit-tools:then-return>
+      </munit-tools:mock-when>
+    </munit:behavior>
+
+    <munit:execution>
+      <munit:set-event doc:name="Set eventId URI Param">
+        <munit:attributes value='#[{ uriParams: { eventId: "9228d1c6-ef42-4fa9-b206-227c4bb17642" } }]' />
+      </munit:set-event>
+      <flow-ref name="post:\sync\events\(eventId):runapy-club-sync-prc-api-config" doc:name="Call Sync Flow" />
+    </munit:execution>
+
+    <munit:validation>
+      <munit-tools:assert-that
+        expression='#[payload.status == "SYNCED" and payload.salesforceAccountId == "001ak00004TZjHFAA1" and payload.salesforceCampaignId == "701ak00004TZq4DAAT" and payload.registeredCount == 1]'
+        is="#[MunitTools::equalTo(true)]"
+        message='#["Unexpected sync response: " ++ write(payload, "application/json")]' />
+    </munit:validation>
+  </munit:test>
+
+  <!-- Test 2: 404 Not Found Propagation -->
+  <munit:test name="sync-event-not-found-404-test" doc:name="404 Not Found Propagation Test" expectedErrorType="HTTP:NOT_FOUND">
+    <munit:behavior>
+      <munit-tools:mock-when processor="http:request" doc:name="Mock 404 on Event Attendance">
+        <munit-tools:with-attributes>
+          <munit-tools:with-attribute whereValue="/events/{eventId}/attendance" attributeName="path" />
+        </munit-tools:with-attributes>
+        <munit-tools:then-return>
+          <munit-tools:error typeId="HTTP:NOT_FOUND" />
+        </munit-tools:then-return>
+      </munit-tools:mock-when>
+    </munit:behavior>
+
+    <munit:execution>
+      <munit:set-event doc:name="Set Unknown eventId">
+        <munit:attributes value='#[{ uriParams: { eventId: "00000000-0000-0000-0000-000000000000" } }]' />
+      </munit:set-event>
+      <flow-ref name="post:\sync\events\(eventId):runapy-club-sync-prc-api-config" doc:name="Call Sync Flow" />
+    </munit:execution>
+  </munit:test>
+
+  <!-- Test 3: 502 Upstream Salesforce Failure -->
+  <munit:test name="sync-event-upstream-salesforce-502-test" doc:name="502 Upstream Failure Test" expectedErrorType="HTTP:BAD_GATEWAY">
+    <munit:behavior>
+      <munit-tools:mock-when processor="http:request" doc:name="Mock GET Event Attendance">
+        <munit-tools:with-attributes>
+          <munit-tools:with-attribute whereValue="/events/{eventId}/attendance" attributeName="path" />
+        </munit-tools:with-attributes>
+        <munit-tools:then-return>
+          <munit-tools:variables>
+            <munit-tools:variable key="eventAttendance" value='#[output application/json --- {
+              eventId: "9228d1c6-ef42-4fa9-b206-227c4bb17642",
+              clubId: "6b28770e-c2e5-417b-b252-6ca0bdb75617",
+              eventName: "Cadde Group Run",
+              eventDate: "2026-10-17T08:45:00Z",
+              registeredCount: 1,
+              checkedInCount: 0,
+              checkInMethod: "QR_CODE"
+            }]' mediaType="application/json" encoding="UTF-8" />
+          </munit-tools:variables>
+        </munit-tools:then-return>
+      </munit-tools:mock-when>
+
+      <munit-tools:mock-when processor="http:request" doc:name="Mock GET Club Metrics">
+        <munit-tools:with-attributes>
+          <munit-tools:with-attribute whereValue="/clubs/{clubId}/metrics" attributeName="path" />
+        </munit-tools:with-attributes>
+        <munit-tools:then-return>
+          <munit-tools:variables>
+            <munit-tools:variable key="clubMetrics" value='#[output application/json --- {
+              clubId: "6b28770e-c2e5-417b-b252-6ca0bdb75617",
+              clubName: "Grup Terapi",
+              totalEventsHosted: 1,
+              averageAttendance: 0,
+              lastEventDate: "2026-10-17T08:45:00Z"
+            }]' mediaType="application/json" encoding="UTF-8" />
+          </munit-tools:variables>
+        </munit-tools:then-return>
+      </munit-tools:mock-when>
+
+      <munit-tools:mock-when processor="http:request" doc:name="Mock 502 on Salesforce Account Upsert">
+        <munit-tools:with-attributes>
+          <munit-tools:with-attribute whereValue="/clubs/upsert" attributeName="path" />
+        </munit-tools:with-attributes>
+        <munit-tools:then-return>
+          <munit-tools:error typeId="HTTP:BAD_GATEWAY" />
+        </munit-tools:then-return>
+      </munit-tools:mock-when>
+    </munit:behavior>
+
+    <munit:execution>
+      <munit:set-event doc:name="Set eventId URI Param">
+        <munit:attributes value='#[{ uriParams: { eventId: "9228d1c6-ef42-4fa9-b206-227c4bb17642" } }]' />
+      </munit:set-event>
+      <flow-ref name="post:\sync\events\(eventId):runapy-club-sync-prc-api-config" doc:name="Call Sync Flow" />
+    </munit:execution>
+  </munit:test>
+</mule>

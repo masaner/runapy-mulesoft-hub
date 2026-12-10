@@ -1,0 +1,752 @@
+{
+  "items": [
+    {
+      "exception": {
+        "cause": {
+          "cause": {
+            "cause": {
+              "cause": {
+                "cause": {
+                  "localizedMessage": "eget",
+                  "message": "Fusce"
+                },
+                "localizedMessage": "viverra",
+                "message": "Pellentesque",
+                "stackTrace": [
+                  {
+                    "classLoaderName": "Aliquam",
+                    "className": "Bryan",
+                    "fileName": "Adelina",
+                    "lineNumber": 30,
+                    "methodName": "tincidunt",
+                    "moduleName": "justo",
+                    "moduleVersion": "Pellentesque",
+                    "nativeMethod": false
+                  }
+                ],
+                "suppressed": [
+                  {
+                    "localizedMessage": "nunc",
+                    "message": "lectus"
+                  }
+                ]
+              },
+              "localizedMessage": "felis",
+              "message": "Nam",
+              "stackTrace": [
+                {
+                  "classLoaderName": "eget",
+                  "className": "Alysa",
+                  "fileName": "Charley",
+                  "lineNumber": 38,
+                  "methodName": "sit",
+                  "moduleName": "dui",
+                  "moduleVersion": "Pellentesque",
+                  "nativeMethod": true
+                }
+              ],
+              "suppressed": [
+                {
+                  "cause": {
+                    "localizedMessage": "ut",
+                    "message": "eros"
+                  },
+                  "localizedMessage": "a",
+                  "message": "vitae",
+                  "stackTrace": [
+                    {
+                      "classLoaderName": "semper",
+                      "className": "Adriana",
+                      "fileName": "Aida",
+                      "lineNumber": 20,
+                      "methodName": "Pellentesque",
+                      "moduleName": "Nunc",
+                      "moduleVersion": "mi",
+                      "nativeMethod": false
+                    }
+                  ],
+                  "suppressed": [
+                    {
+                      "localizedMessage": "consectetur",
+                      "message": "molestie"
+                    }
+                  ]
+                }
+              ]
+            },
+            "localizedMessage": "eros",
+            "message": "dui",
+            "stackTrace": [
+              {
+                "classLoaderName": "Lorem",
+                "className": "Alonso",
+                "fileName": "Adrianne",
+                "lineNumber": 13,
+                "methodName": "lorem",
+                "moduleName": "a",
+                "moduleVersion": "Nunc",
+                "nativeMethod": false
+              }
+            ],
+            "suppressed": [
+              {
+                "cause": {
+                  "cause": {
+                    "localizedMessage": "nisi",
+                    "message": "at"
+                  },
+                  "localizedMessage": "ipsum",
+                  "message": "viverra",
+                  "stackTrace": [
+                    {
+                      "classLoaderName": "mi",
+                      "className": "Byron",
+                      "fileName": "Alisha",
+                      "lineNumber": 42,
+                      "methodName": "molestie",
+                      "moduleName": "ipsum",
+                      "moduleVersion": "ipsum",
+                      "nativeMethod": true
+                    }
+                  ],
+                  "suppressed": [
+                    {
+                      "localizedMessage": "eget",
+                      "message": "aliquam"
+                    }
+                  ]
+                },
+                "localizedMessage": "mi",
+                "message": "aliquam",
+                "stackTrace": [
+                  {
+                    "classLoaderName": "Nunc",
+                    "className": "Allison",
+                    "fileName": "Christopher",
+                    "lineNumber": 95,
+                    "methodName": "adipiscing",
+                    "moduleName": "pretium",
+                    "moduleVersion": "dolor",
+                    "nativeMethod": false
+                  }
+                ],
+                "suppressed": [
+                  {
+                    "cause": {
+                      "localizedMessage": "felis",
+                      "message": "a"
+                    },
+                    "localizedMessage": "Fusce",
+                    "message": "molestie",
+                    "stackTrace": [
+                      {
+                        "classLoaderName": "viverra",
+                        "className": "Adeline",
+                        "fileName": "Albertha",
+                        "lineNumber": 50,
+                        "methodName": "Lorem",
+                        "moduleName": "erat",
+                        "moduleVersion": "Lorem",
+                        "nativeMethod": false
+                      }
+                    ],
+                    "suppressed": [
+                      {
+                        "localizedMessage": "consectetur",
+                        "message": "at"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "localizedMessage": "risus",
+          "message": "Aliquam",
+          "stackTrace": [
+            {
+              "classLoaderName": "aliquam",
+              "className": "Allison",
+              "fileName": "Alphonso",
+              "lineNumber": 55,
+              "methodName": "sit",
+              "moduleName": "molestie",
+              "moduleVersion": "Aliquam",
+              "nativeMethod": true
+            }
+          ],
+          "suppressed": [
+            {
+              "cause": {
+                "cause": {
+                  "cause": {
+                    "localizedMessage": "ac",
+                    "message": "sodales"
+                  },
+                  "localizedMessage": "Pellentesque",
+                  "message": "tincidunt",
+                  "stackTrace": [
+                    {
+                      "classLoaderName": "Nunc",
+                      "className": "Aida",
+                      "fileName": "Alonso",
+                      "lineNumber": 93,
+                      "methodName": "Nunc",
+                      "moduleName": "venenatis",
+                      "moduleVersion": "Fusce",
+                      "nativeMethod": true
+                    }
+                  ],
+                  "suppressed": [
+                    {
+                      "localizedMessage": "at",
+                      "message": "justo"
+                    }
+                  ]
+                },
+                "localizedMessage": "a",
+                "message": "dictum",
+                "stackTrace": [
+                  {
+                    "classLoaderName": "molestie",
+                    "className": "Alanna",
+                    "fileName": "Alaine",
+                    "lineNumber": 29,
+                    "methodName": "felis",
+                    "moduleName": "sodales",
+                    "moduleVersion": "tincidunt",
+                    "nativeMethod": true
+                  }
+                ],
+                "suppressed": [
+                  {
+                    "cause": {
+                      "localizedMessage": "amet",
+                      "message": "elit"
+                    },
+                    "localizedMessage": "nunc",
+                    "message": "dui",
+                    "stackTrace": [
+                      {
+                        "classLoaderName": "amet",
+                        "className": "Cristobal",
+                        "fileName": "Ai",
+                        "lineNumber": 98,
+                        "methodName": "Pellentesque",
+                        "moduleName": "sed",
+                        "moduleVersion": "consectetur",
+                        "nativeMethod": true
+                      }
+                    ],
+                    "suppressed": [
+                      {
+                        "localizedMessage": "amet",
+                        "message": "Nunc"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "localizedMessage": "risus",
+              "message": "Nam",
+              "stackTrace": [
+                {
+                  "classLoaderName": "sit",
+                  "className": "Alisia",
+                  "fileName": "Clyde",
+                  "lineNumber": 82,
+                  "methodName": "ac",
+                  "moduleName": "sit",
+                  "moduleVersion": "eros",
+                  "nativeMethod": false
+                }
+              ],
+              "suppressed": [
+                {
+                  "cause": {
+                    "cause": {
+                      "localizedMessage": "a",
+                      "message": "Aliquam"
+                    },
+                    "localizedMessage": "at",
+                    "message": "molestie",
+                    "stackTrace": [
+                      {
+                        "classLoaderName": "Aliquam",
+                        "className": "Adrianna",
+                        "fileName": "Alida",
+                        "lineNumber": 50,
+                        "methodName": "sodales",
+                        "moduleName": "amet",
+                        "moduleVersion": "molestie",
+                        "nativeMethod": true
+                      }
+                    ],
+                    "suppressed": [
+                      {
+                        "localizedMessage": "risus",
+                        "message": "dictum"
+                      }
+                    ]
+                  },
+                  "localizedMessage": "elit",
+                  "message": "nisi",
+                  "stackTrace": [
+                    {
+                      "classLoaderName": "tempor",
+                      "className": "Alphonse",
+                      "fileName": "Charley",
+                      "lineNumber": 91,
+                      "methodName": "lectus",
+                      "moduleName": "eget",
+                      "moduleVersion": "tincidunt",
+                      "nativeMethod": false
+                    }
+                  ],
+                  "suppressed": [
+                    {
+                      "cause": {
+                        "localizedMessage": "nunc",
+                        "message": "dolor"
+                      },
+                      "localizedMessage": "Aliquam",
+                      "message": "erat",
+                      "stackTrace": [
+                        {
+                          "classLoaderName": "nunc",
+                          "className": "Alton",
+                          "fileName": "Aja",
+                          "lineNumber": 44,
+                          "methodName": "dolor",
+                          "moduleName": "lectus",
+                          "moduleVersion": "nunc",
+                          "nativeMethod": true
+                        }
+                      ],
+                      "suppressed": [
+                        {
+                          "localizedMessage": "Nam",
+                          "message": "sit"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "localizedMessage": "tempor",
+        "message": "Lorem",
+        "stackTrace": [
+          {
+            "classLoaderName": "Nunc",
+            "className": "Amie",
+            "fileName": "Alanna",
+            "lineNumber": 41,
+            "methodName": "tempor",
+            "moduleName": "consectetur",
+            "moduleVersion": "viverra",
+            "nativeMethod": false
+          }
+        ],
+        "suppressed": [
+          {
+            "cause": {
+              "cause": {
+                "cause": {
+                  "cause": {
+                    "localizedMessage": "nunc",
+                    "message": "venenatis"
+                  },
+                  "localizedMessage": "convallis",
+                  "message": "tempor",
+                  "stackTrace": [
+                    {
+                      "classLoaderName": "consectetur",
+                      "className": "Curt",
+                      "fileName": "Alix",
+                      "lineNumber": 95,
+                      "methodName": "dolor",
+                      "moduleName": "dolor",
+                      "moduleVersion": "elit",
+                      "nativeMethod": true
+                    }
+                  ],
+                  "suppressed": [
+                    {
+                      "localizedMessage": "pulvinar",
+                      "message": "ipsum"
+                    }
+                  ]
+                },
+                "localizedMessage": "convallis",
+                "message": "Lorem",
+                "stackTrace": [
+                  {
+                    "classLoaderName": "risus",
+                    "className": "Chung",
+                    "fileName": "Aide",
+                    "lineNumber": 49,
+                    "methodName": "tempor",
+                    "moduleName": "vitae",
+                    "moduleVersion": "nisi",
+                    "nativeMethod": true
+                  }
+                ],
+                "suppressed": [
+                  {
+                    "cause": {
+                      "localizedMessage": "ac",
+                      "message": "elit"
+                    },
+                    "localizedMessage": "dictum",
+                    "message": "ipsum",
+                    "stackTrace": [
+                      {
+                        "classLoaderName": "aliquam",
+                        "className": "Agatha",
+                        "fileName": "Adell",
+                        "lineNumber": 93,
+                        "methodName": "nibh",
+                        "moduleName": "amet",
+                        "moduleVersion": "sed",
+                        "nativeMethod": true
+                      }
+                    ],
+                    "suppressed": [
+                      {
+                        "localizedMessage": "molestie",
+                        "message": "aliquam"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "localizedMessage": "tempor",
+              "message": "eros",
+              "stackTrace": [
+                {
+                  "classLoaderName": "at",
+                  "className": "Alyson",
+                  "fileName": "Claude",
+                  "lineNumber": 61,
+                  "methodName": "tincidunt",
+                  "moduleName": "risus",
+                  "moduleVersion": "risus",
+                  "nativeMethod": true
+                }
+              ],
+              "suppressed": [
+                {
+                  "cause": {
+                    "cause": {
+                      "localizedMessage": "sodales",
+                      "message": "venenatis"
+                    },
+                    "localizedMessage": "risus",
+                    "message": "viverra",
+                    "stackTrace": [
+                      {
+                        "classLoaderName": "erat",
+                        "className": "Carson",
+                        "fileName": "Alane",
+                        "lineNumber": 55,
+                        "methodName": "eros",
+                        "moduleName": "sed",
+                        "moduleVersion": "Pellentesque",
+                        "nativeMethod": false
+                      }
+                    ],
+                    "suppressed": [
+                      {
+                        "localizedMessage": "tincidunt",
+                        "message": "libero"
+                      }
+                    ]
+                  },
+                  "localizedMessage": "convallis",
+                  "message": "sit",
+                  "stackTrace": [
+                    {
+                      "classLoaderName": "nisi",
+                      "className": "Clinton",
+                      "fileName": "Clint",
+                      "lineNumber": 9,
+                      "methodName": "In",
+                      "moduleName": "consectetur",
+                      "moduleVersion": "Lorem",
+                      "nativeMethod": true
+                    }
+                  ],
+                  "suppressed": [
+                    {
+                      "cause": {
+                        "localizedMessage": "Lorem",
+                        "message": "venenatis"
+                      },
+                      "localizedMessage": "Nam",
+                      "message": "nisi",
+                      "stackTrace": [
+                        {
+                          "classLoaderName": "Fusce",
+                          "className": "Clifford",
+                          "fileName": "Allyn",
+                          "lineNumber": 79,
+                          "methodName": "ac",
+                          "moduleName": "faucibus",
+                          "moduleVersion": "eget",
+                          "nativeMethod": true
+                        }
+                      ],
+                      "suppressed": [
+                        {
+                          "localizedMessage": "dui",
+                          "message": "Lorem"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "localizedMessage": "ipsum",
+            "message": "tempor",
+            "stackTrace": [
+              {
+                "classLoaderName": "In",
+                "className": "Carey",
+                "fileName": "Alishia",
+                "lineNumber": 31,
+                "methodName": "Pellentesque",
+                "moduleName": "eros",
+                "moduleVersion": "sodales",
+                "nativeMethod": false
+              }
+            ],
+            "suppressed": [
+              {
+                "cause": {
+                  "cause": {
+                    "cause": {
+                      "localizedMessage": "nibh",
+                      "message": "sodales"
+                    },
+                    "localizedMessage": "pulvinar",
+                    "message": "ut",
+                    "stackTrace": [
+                      {
+                        "classLoaderName": "adipiscing",
+                        "className": "Conrad",
+                        "fileName": "Abe",
+                        "lineNumber": 40,
+                        "methodName": "amet",
+                        "moduleName": "lectus",
+                        "moduleVersion": "sodales",
+                        "nativeMethod": true
+                      }
+                    ],
+                    "suppressed": [
+                      {
+                        "localizedMessage": "nunc",
+                        "message": "nisi"
+                      }
+                    ]
+                  },
+                  "localizedMessage": "nunc",
+                  "message": "arcu",
+                  "stackTrace": [
+                    {
+                      "classLoaderName": "tempor",
+                      "className": "Anamaria",
+                      "fileName": "Adrienne",
+                      "lineNumber": 15,
+                      "methodName": "felis",
+                      "moduleName": "nibh",
+                      "moduleVersion": "Aliquam",
+                      "nativeMethod": true
+                    }
+                  ],
+                  "suppressed": [
+                    {
+                      "cause": {
+                        "localizedMessage": "pretium",
+                        "message": "a"
+                      },
+                      "localizedMessage": "tempor",
+                      "message": "tincidunt",
+                      "stackTrace": [
+                        {
+                          "classLoaderName": "vitae",
+                          "className": "Alane",
+                          "fileName": "Columbus",
+                          "lineNumber": 78,
+                          "methodName": "arcu",
+                          "moduleName": "ipsum",
+                          "moduleVersion": "eros",
+                          "nativeMethod": true
+                        }
+                      ],
+                      "suppressed": [
+                        {
+                          "localizedMessage": "In",
+                          "message": "nisi"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "localizedMessage": "ipsum",
+                "message": "viverra",
+                "stackTrace": [
+                  {
+                    "classLoaderName": "tincidunt",
+                    "className": "Alexandria",
+                    "fileName": "Chadwick",
+                    "lineNumber": 78,
+                    "methodName": "nunc",
+                    "moduleName": "Fusce",
+                    "moduleVersion": "Pellentesque",
+                    "nativeMethod": true
+                  }
+                ],
+                "suppressed": [
+                  {
+                    "cause": {
+                      "cause": {
+                        "localizedMessage": "risus",
+                        "message": "aliquam"
+                      },
+                      "localizedMessage": "adipiscing",
+                      "message": "ut",
+                      "stackTrace": [
+                        {
+                          "classLoaderName": "felis",
+                          "className": "Chi",
+                          "fileName": "Clair",
+                          "lineNumber": 68,
+                          "methodName": "consectetur",
+                          "moduleName": "sed",
+                          "moduleVersion": "Nunc",
+                          "nativeMethod": false
+                        }
+                      ],
+                      "suppressed": [
+                        {
+                          "localizedMessage": "libero",
+                          "message": "risus"
+                        }
+                      ]
+                    },
+                    "localizedMessage": "Lorem",
+                    "message": "molestie",
+                    "stackTrace": [
+                      {
+                        "classLoaderName": "aliquam",
+                        "className": "Dallas",
+                        "fileName": "Clay",
+                        "lineNumber": 81,
+                        "methodName": "Lorem",
+                        "moduleName": "Aliquam",
+                        "moduleVersion": "a",
+                        "nativeMethod": true
+                      }
+                    ],
+                    "suppressed": [
+                      {
+                        "cause": {
+                          "localizedMessage": "venenatis",
+                          "message": "erat"
+                        },
+                        "localizedMessage": "semper",
+                        "message": "lorem",
+                        "stackTrace": [
+                          {
+                            "classLoaderName": "sed",
+                            "className": "Curtis",
+                            "fileName": "Amee",
+                            "lineNumber": 18,
+                            "methodName": "nunc",
+                            "moduleName": "venenatis",
+                            "moduleVersion": "pulvinar",
+                            "nativeMethod": false
+                          }
+                        ],
+                        "suppressed": [
+                          {
+                            "localizedMessage": "arcu",
+                            "message": "vitae"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "message": "dui",
+      "payload": {
+        "errors": [
+          {
+            "duplicateResult": {
+              "allowSave": false,
+              "duplicateRule": "lectus",
+              "duplicateRuleEntityType": "lorem",
+              "errorMessage": "a",
+              "matchResults": [
+                {
+                  "entityType": "semper",
+                  "errors": [
+                    {
+                      "fields": [
+                        "mi",
+                        "sodales"
+                      ],
+                      "message": "vitae",
+                      "statusCode": "arcu"
+                    }
+                  ],
+                  "matchEngine": "justo",
+                  "matchRecords": [
+                    {
+                      "additionalInformation": [
+                        {
+                          "name": "Alvina",
+                          "value": "lectus"
+                        }
+                      ],
+                      "fieldDiffs": [
+                        {
+                          "difference": "lectus",
+                          "name": "Burl"
+                        }
+                      ],
+                      "matchConfidence": 8
+                    }
+                  ],
+                  "rule": "dictum",
+                  "size": 94,
+                  "success": true
+                }
+              ]
+            },
+            "fields": [
+              "molestie",
+              "Fusce"
+            ],
+            "message": "a",
+            "statusCode": "pretium"
+          }
+        ],
+        "id": "nisi",
+        "success": true
+      },
+      "statusCode": "Lorem",
+      "successful": true
+    }
+  ],
+  "successful": false
+}

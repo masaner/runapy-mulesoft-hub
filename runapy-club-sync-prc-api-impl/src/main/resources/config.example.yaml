@@ -1,0 +1,16 @@
+http:
+  port: "8083"
+
+supabaseSysApi:
+  host: "localhost"
+  port: "8081"
+  basePath: "/api"
+  clientId: "your-client-id"
+  clientSecret: "your-client-secret"
+
+salesforceSysApi:
+  host: "localhost"
+  port: "8082"
+  basePath: "/api"
+  clientId: "your-client-id"
+  clientSecret: "your-client-secret"
