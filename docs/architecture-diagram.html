@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Runapy MuleSoft Integration Hub — Architecture</title>
+  <style>
+    :root {
+      --bg-canvas: #0d1117;
+      --bg-band: #161b22;
+      --border-band: #30363d;
+      --card-bg: #1c232d;
+      --mule-blue: #00A2DF;
+      --mule-indigo: #5E66F9;
+      --supabase-green: #3ECF8E;
+      --salesforce-blue: #00A1E0;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #010409;
+      color: var(--text-primary);
+      font-family: var(--sans);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .toolbar {
+      width: 1200px;
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--mule-blue);
+      color: #08121a;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+
+    /* 16:9 Canvas (1200x675) */
+    #diagram-canvas {
+      width: 1200px;
+      height: 675px;
+      background: radial-gradient(circle at 50% 0%, #162232 0%, var(--bg-canvas) 65%);
+      border: 1px solid var(--border-band);
+      border-radius: 14px;
+      padding: 28px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--text-primary);
+    }
+    .header p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .header span.badge {
+      color: var(--mule-blue);
+      font-weight: 600;
+    }
+
+    .layer-band {
+      background: rgba(22, 27, 34, 0.85);
+      border: 1px solid var(--border-band);
+      border-radius: 10px;
+      padding: 12px 20px;
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .layer-band.bottom {
+      background: transparent;
+      border: none;
+      padding: 4px 20px;
+    }
+
+    .layer-meta {
+      border-right: 1px solid var(--border-band);
+      padding-right: 16px;
+    }
+    .layer-band.bottom .layer-meta {
+      border-right: none;
+    }
+    .layer-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+    .layer-port {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .layer-nodes {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding-left: 20px;
+    }
+
+    .node {
+      background: var(--card-bg);
+      border: 1px solid #384454;
+      border-radius: 8px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 320px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .node.exp { border-color: rgba(0, 162, 223, 0.55); }
+    .node.prc { border-color: rgba(94, 102, 249, 0.65); min-width: 360px; }
+    .node.sys-sb { border-color: rgba(62, 207, 142, 0.5); min-width: 390px; }
+    .node.sys-sf { border-color: rgba(0, 161, 224, 0.5); min-width: 390px; }
+    .node.db-sb { border-color: rgba(62, 207, 142, 0.45); background: #12211d; min-width: 390px; }
+    .node.db-sf { border-color: rgba(0, 161, 224, 0.45); background: #121e2b; min-width: 390px; }
+
+    .icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .icon-consumer { background: rgba(139, 148, 158, 0.15); color: #c9d1d9; border: 1px solid #30363d; }
+    .icon-mule { background: rgba(0, 162, 223, 0.15); color: var(--mule-blue); border: 1px solid rgba(0, 162, 223, 0.4); }
+    .icon-prc { background: rgba(94, 102, 249, 0.18); color: #8b92ff; border: 1px solid rgba(94, 102, 249, 0.45); }
+    .icon-sb { background: rgba(62, 207, 142, 0.15); color: var(--supabase-green); border: 1px solid rgba(62, 207, 142, 0.4); }
+    .icon-sf { background: rgba(0, 161, 224, 0.15); color: var(--salesforce-blue); border: 1px solid rgba(0, 161, 224, 0.4); }
+
+    .node-content h3 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .port-pill {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.07);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .endpoint {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #a5d6ff;
+      line-height: 1.45;
+    }
+    .subtext {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .pill-tag {
+      background: rgba(94, 102, 249, 0.14);
+      border: 1px solid rgba(94, 102, 249, 0.4);
+      color: #b4b9ff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .connector-row {
+      height: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-left: 210px;
+      color: #6e7681;
+      font-size: 11px;
+      font-family: var(--mono);
+      gap: 280px;
+    }
+
+    .arrow-down {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #7d8590;
+    }
+
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #21262d;
+      padding-top: 8px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <button class="btn" onclick="exportPNG()">Download Clean PNG (2x Retina)</button>
+  </div>
+
+  <div id="diagram-canvas">
+    <div class="header">
+      <h1>RUNAPY MULESOFT INTEGRATION HUB</h1>
+      <p>3-Tier API-Led Connectivity Architecture &bull; <span class="badge">Mule 4.13</span> &bull; <span class="badge">OpenAPI 3.1.0</span> &bull; <span class="badge">DataWeave 2.0</span></p>
+    </div>
+
+    <!-- EXPERIENCE LAYER -->
+    <div class="layer-band">
+      <div class="layer-meta">
+        <div class="layer-title">Experience Layer</div>
+        <div class="layer-port">HTTP :8084</div>
+      </div>
+      <div class="layer-nodes">
+        <div class="node">
+          <div class="icon-box icon-consumer">APP</div>
+          <div class="node-content">
+            <h3>Consumers</h3>
+            <div class="subtext">Runapy iOS App &amp; Admin Portal<br/>Supabase Database Webhook (<code>x-webhook-secret</code>)</div>
+          </div>
+        </div>
+        <div style="color:#7d8590; font-weight:700;">&rarr;</div>
+        <div class="node exp">
+          <div class="icon-box icon-mule">EXP</div>
+          <div class="node-content">
+            <h3>runapy-mobile-exp-api <span class="port-pill">:8084</span></h3>
+            <div class="endpoint">POST /api/webhooks/supabase/attendance<br/>POST /api/mobile/events/{eventId}/sync</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector-row">
+      <div class="arrow-down">&darr; REST / JSON (client_id)</div>
+    </div>
+
+    <!-- PROCESS LAYER -->
+    <div class="layer-band">
+      <div class="layer-meta">
+        <div class="layer-title">Process Layer</div>
+        <div class="layer-port">HTTP :8083</div>
+      </div>
+      <div class="layer-nodes">
+        <div class="node prc">
+          <div class="icon-box icon-prc">PRC</div>
+          <div class="node-content">
+            <h3>runapy-club-sync-prc-api <span class="port-pill">:8083</span></h3>
+            <div class="endpoint">POST /api/sync/events/{eventId}</div>
+          </div>
+        </div>
+        <div class="pill-tag">
+          <span>DW 2.0</span> Orchestration &bull; Target Vars &bull; MUnit 3 (88.87%)
+        </div>
+      </div>
+    </div>
+
+    <div class="connector-row">
+      <div class="arrow-down">&darr; 1. Read Attendance &amp; Metrics</div>
+      <div class="arrow-down">&darr; 2. Idempotent CRM Upsert</div>
+    </div>
+
+    <!-- SYSTEM LAYER -->
+    <div class="layer-band">
+      <div class="layer-meta">
+        <div class="layer-title">System Layer</div>
+        <div class="layer-port">HTTP :8081 &amp; :8082</div>
+      </div>
+      <div class="layer-nodes">
+        <div class="node sys-sb">
+          <div class="icon-box icon-sb">SYS</div>
+          <div class="node-content">
+            <h3>runapy-supabase-sys-api <span class="port-pill">:8081</span></h3>
+            <div class="endpoint">GET /api/events/{eventId}/attendance<br/>GET /api/clubs/{clubId}/metrics</div>
+          </div>
+        </div>
+        <div class="node sys-sf">
+          <div class="icon-box icon-sf">SYS</div>
+          <div class="node-content">
+            <h3>runapy-salesforce-sys-api <span class="port-pill">:8082</span></h3>
+            <div class="endpoint">POST /api/clubs/upsert<br/>POST /api/events/attendance/upsert</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector-row">
+      <div class="arrow-down">&darr; PostgREST API</div>
+      <div class="arrow-down">&darr; OAuth 2.0 / External ID Upsert</div>
+    </div>
+
+    <!-- BACKEND SYSTEMS OF RECORD -->
+    <div class="layer-band bottom">
+      <div class="layer-meta">
+        <div class="layer-title">Systems of Record</div>
+        <div class="layer-port">Production Backends</div>
+      </div>
+      <div class="layer-nodes">
+        <div class="node db-sb">
+          <div class="icon-box icon-sb">PG</div>
+          <div class="node-content">
+            <h3>Supabase PostgreSQL</h3>
+            <div class="subtext"><code>events</code> &bull; <code>event_registrations</code> &bull; <code>clubs</code></div>
+          </div>
+        </div>
+        <div class="node db-sf">
+          <div class="icon-box icon-sf">SF</div>
+          <div class="node-content">
+            <h3>Salesforce CRM</h3>
+            <div class="subtext"><code>Account</code> (Runapy_Club_Id__c) &bull; <code>Campaign</code> (Runapy_Event_Id__c)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>github.com/masaner/runapy-mulesoft-hub</span>
+      <span>Error Handling: 400 APIkit &bull; 401 Webhook Auth &bull; 404 Not Found &bull; 502 Upstream</span>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    function exportPNG() {
+      const el = document.getElementById("diagram-canvas");
+      html2canvas(el, { scale: 2, backgroundColor: "#0d1117" }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "runapy-mulesoft-architecture.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
